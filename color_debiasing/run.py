@@ -169,7 +169,7 @@ if __name__ == "__main__":
         model_name = f'Ablated α={alpha:.1f}'
         clean_model_copy = copy.deepcopy(biased_model)
         model_dict[model_name] = create_scaled_ablation_model(
-            clean_model_copy, sae_model, [0,1], alpha, device
+            clean_model_copy, sae_model, [0], alpha, device
         )
         
     for m in model_dict.values():

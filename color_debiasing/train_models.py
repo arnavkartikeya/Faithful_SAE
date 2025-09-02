@@ -516,7 +516,6 @@ def train_cnn_sae_with_color_and_decorr(sae, dataset, target_weights, device, st
             
             pre_activations = fc1_acts @ sae.encoder
             red_loss = F.binary_cross_entropy_with_logits(pre_activations[:, 0], red_targets)
-            green_loss = F.binary_cross_entropy_with_logits(pre_activations[:, 1], green_targets)
 
             decorr_loss = torch.tensor(0.0, device=device)
             if sae_encoded.shape[0] > 1:
@@ -531,7 +530,7 @@ def train_cnn_sae_with_color_and_decorr(sae, dataset, target_weights, device, st
             loss = (recon_weight * recon_loss + 
                     faithful_weight * faithful_loss + 
                     l1_lam * l1_loss + 
-                    cond_lam * (red_loss + green_loss) +
+                    cond_lam * (red_loss) +
                     decorr_lam * decorr_loss)
             
             optimizer.zero_grad()
@@ -543,11 +542,10 @@ def train_cnn_sae_with_color_and_decorr(sae, dataset, target_weights, device, st
             losses['recon'].append(recon_loss.item())
             losses['l1'].append(l1_loss.item())
             losses['red'].append(red_loss.item())
-            losses['green'].append(green_loss.item())
             losses['decorr'].append(decorr_loss.item())
 
             if step % 100 == 0:
-                pbar.set_postfix(faithful=f"{faithful_loss.item():.4f}", recon=f"{recon_loss.item():.4f}", decorr=f"{decorr_loss.item():.4f}", red=f"{red_loss.item():.4f}", green=f"{green_loss.item():.4f}", l1=f"{l1_loss.item():.4f}")
+                pbar.set_postfix(faithful=f"{faithful_loss.item():.4f}", recon=f"{recon_loss.item():.4f}", decorr=f"{decorr_loss.item():.4f}", red=f"{red_loss.item():.4f}", l1=f"{l1_loss.item():.4f}")
             pbar.update(1)
             step += 1
             
